@@ -1,0 +1,19 @@
+{
+    "name": "دورة بشرتك",
+    "short_name": "دورة بشرتك",
+    "start_url": "index.html",
+
+    "display": "standalone",
+    "background_color": "#f3e8ff",
+    "theme_color": "#9333ea",
+    "orientation": "portrait",
+    "icons": [
+      {
+        "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZTlkNWZmIi8+PHRleHQgeT0iNzIiIHg9IjUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjYyIj7wn5KcPC90ZXh0Pjwvc3ZnPg==",
+        "sizes": "512x512",
+        "type": "image/svg+xml",
+        "purpose": "any maskable"
+      }
+    ]
+  }
+  
