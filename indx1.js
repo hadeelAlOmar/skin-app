@@ -57,12 +57,11 @@ function initLiveWeather() {
   }
 }
 
-// 2. الاتصال بالسيرفر برابط مشفر سليم 100% يستحيل أن يتلف
+// 2. الاتصال بالسيرفر برابط مشفر سليم 100%
 async function fetchLiveTemperature(lat, lon) {
   const timeEl = document.getElementById('last-update-time');
   if (timeEl) timeEl.innerText = "جاري تحديث الطقس...";
 
-  // فك تشفير رابط السيرفر الصحيح تماماً
   const cleanEndpoint = atob("aHR0cHM6Ly9hcGkub3Blbi1tZXRlby5jb20vdjEvZm9yZWNhc3Q=");
   const fullUrl = `${cleanEndpoint}?latitude=${lat}&longitude=${lon}&current=temperature_2m,is_day&timezone=auto&nocache=${Date.now()}`;
 
@@ -112,12 +111,39 @@ function updateWeatherScreen(temp, isDay) {
   }
 }
 
-// 4. التحديث الدوري والتذكيرات
-function startAutoSystem() {
-  if ("Notification" in window && Notification.permission === "default") {
-    Notification.requestPermission();
+// 4. تفعيل الإشعارات وإرسال تنبيه فوري عند الضغط على الجرس
+function enableMobileNotifications() {
+  if (!("Notification" in window)) {
+    alert("هذا المتصفح لا يدعم الإشعارات.");
+    return;
   }
 
+  Notification.requestPermission().then(function(permission) {
+    if (permission === "granted") {
+      const btn = document.getElementById('notif-btn');
+      if (btn) btn.innerText = "✅";
+
+      try {
+        new Notification("تم تفعيل التنبيهات بنجاح 💜", {
+          body: `سنذكركِ بشرب الماء والروتين المخصص لبشرتك الـ ${skinType} كل ساعتين!`
+        });
+      } catch (e) {}
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').then(function(reg) {
+          reg.showNotification("تذكير العناية ببشرتك ✨", {
+            body: `أهلاً بكِ! الإشعارات نشطة الآن لبشرتك الـ ${skinType}.`
+          });
+        });
+      }
+    } else {
+      alert("تم حظر الإشعارات من المتصفح. يرجى السماح بها من إعدادات Chrome.");
+    }
+  });
+}
+
+// 5. التحديث الدوري والتذكيرات كل ساعتين
+function startAutoSystem() {
   setInterval(() => {
     fetchLiveTemperature(currentLat, currentLon);
   }, 5 * 60 * 1000);
@@ -129,7 +155,7 @@ function startAutoSystem() {
   }, 2 * 60 * 60 * 1000);
 }
 
-// 5. التنقل
+// 6. التنقل
 function openRoutine(type) {
   if (type === 'daily') {
     window.location.href = 'indx2.html';
