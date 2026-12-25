@@ -154,6 +154,22 @@ function startAutoSystem() {
     }
   }, 2 * 60 * 60 * 1000);
 }
+function enableMobileNotifications() {
+  if (!("Notification" in window)) return;
+  Notification.requestPermission().then(function(permission) {
+    if (permission === "granted") {
+      const btn = document.getElementById('notif-btn');
+      if (btn) btn.innerText = "✅";
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').then(function(reg) {
+          reg.showNotification("تم تفعيل التنبيهات بنجاح 💜", {
+            body: `سنذكركِ بشرب الماء والروتين المخصص لبشرتك الـ ${skinType} كل ساعتين!`
+          });
+        });
+      }
+    }
+  });
+}
 
 // 6. التنقل
 function openRoutine(type) {
