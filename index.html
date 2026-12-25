@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>دورة بشرتك</title>
+  
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZTlkNWZmIi8+PHRleHQgeT0iNzIiIHg9IjUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjYyIj7wn5KcPC90ZXh0Pjwvc3ZnPg==">
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#9333ea">
+
+  <!-- رابط خط Cairo الصحيح -->
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+  <div class="profiles-bg">
+    <svg class="profiles-svg" viewBox="0 0 400 550">
+      <defs>
+        <filter id="paperShadow" x="-30%" y="-20%" width="160%" height="150%">
+          <feDropShadow dx="-12" dy="10" stdDeviation="12" flood-color="#3b0764" flood-opacity="0.28"/>
+        </filter>
+        <g id="femaleProfile">
+          <path d="M 320,20 C 220,20 155,80 142,165 C 138,185 135,195 128,205 L 106,232 C 101,238 104,246 112,248 L 126,251 C 122,258 122,265 128,269 C 121,273 121,281 128,286 C 124,293 126,302 133,306 C 125,316 123,332 135,342 C 150,352 175,350 195,352 L 225,520 L 320,520 Z" />
+          <path d="M 140,185 Q 127,183 122,176" fill="none" stroke="inherit" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+      </defs>
+      <use href="#femaleProfile" x="0" y="0" class="face-back" filter="url(#paperShadow)"/>
+      <use href="#femaleProfile" x="45" y="45" class="face-middle" filter="url(#paperShadow)"/>
+      <use href="#femaleProfile" x="90" y="90" class="face-front" filter="url(#paperShadow)"/>
+    </svg>
+  </div>
+
+  <div class="login-container">
+    <div class="center-box">
+      <h1>دورة بشرتك</h1>
+      <p>رفيقك الذكي لتتبع روتينك اليومي ونضارة بشرتك</p>
+      <!-- زر ذكي يفحص نوع البشرة المحفوظ قبل الانتقال -->
+      <button class="btn-enter" onclick="window.location.href='indx.html'">ابدئي رحلتك الآن</button>
+
+    </div>
+  </div>
+
+  <script>
+    function startApp() {
+      const savedSkin = localStorage.getItem('userSkinType');
+      if (savedSkin) {
+        window.location.href = 'indx1.html';
+      } else {
+        window.location.href = 'indx.html';
+      }
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+  <script src="index.js"></script>
+</body>
+</html>
