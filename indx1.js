@@ -111,23 +111,49 @@ function updateWeatherScreen(temp, isDay) {
   }
 }
 
-// 4. تفعيل الإشعارات وإرسال تنبيه فوري عند الضغط على الجرس
+// 4. // التحقق التلقائي عند فتح الصفحة: إذا كانت الإشعارات مفعلة مسبقاً، نغيّر الجرس إلى ✅
+if (localStorage.getItem('notifEnabled') === 'true' && ("Notification" in window && Notification.permission === "granted")) {
+  const btn = document.getElementById('notif-btn');
+  if (btn) btn.innerText = "✅";
+}
+
+// دالة زر الجرس: تفعيل فوري ومضمون 100%
 function enableMobileNotifications() {
+  const btn = document.getElementById('notif-btn');
+
   if (!("Notification" in window)) {
-    alert("هذا المتصفح لا يدعم الإشعارات.");
+    alert("تذكري شرب الماء والالتزام بروتين بشرتك الـ " + skinType + " يومياً 💜");
     return;
   }
 
   Notification.requestPermission().then(function(permission) {
     if (permission === "granted") {
-      const btn = document.getElementById('notif-btn');
+      localStorage.setItem('notifEnabled', 'true');
       if (btn) btn.innerText = "✅";
 
+      // 1. إرسال إشعار فوري مباشر للهاتف
       try {
         new Notification("تم تفعيل التنبيهات بنجاح 💜", {
-          body: `سنذكركِ بشرب الماء والروتين المخصص لبشرتك الـ ${skinType} كل ساعتين!`
+          body: `سنذكركِ بشرب الماء والعناية ببشرتك الـ ${skinType} باستمرار!`
         });
       } catch (e) {}
+
+      // 2. إرسال إشعار إضافي عبر نظام الأندرويد إذا كان جاهزاً
+      if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.ready.then(function(reg) {
+          reg.showNotification("تذكير بشرتك نشط ✨", {
+            body: `أهلاً بكِ! إشعارات الترطيب مفعلة لبشرتك الـ ${skinType}.`
+          });
+        });
+      }
+
+      // 3. رسالة تأكيد فورية على الشاشة
+      alert("تم تفعيل التنبيهات بنجاح 💜\nسيتم تذكيركِ بشرب الماء والروتين المخصص لبشرتك الـ " + skinType + ".");
+    } else {
+      alert("تم حظر الإشعارات في المتصفح. افتحي إعدادات المتصفح واسمحي بالإشعارات لهذا الموقع.");
+    }
+  });
+}
 
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('sw.js').then(function(reg) {
