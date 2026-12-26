@@ -1,14 +1,18 @@
 const skinType = localStorage.getItem('userSkinType') || 'عادية';
-const skinLabel = document.getElementById('current-skin-label');
-if (skinLabel) {
-  skinLabel.innerText = `بشرتك: ${skinType}`;
-}
 
-// التحقق التلقائي عند فتح الصفحة: إذا كانت الإشعارات مفعلة مسبقاً، نغيّر الجرس إلى ✅
-if (localStorage.getItem('notifEnabled') === 'true' && ("Notification" in window && Notification.permission === "granted")) {
-  const btn = document.getElementById('notif-btn');
-  if (btn) btn.innerText = "✅";
-}
+// 1. تحديث اسم البشرة في الشريط العلوي
+try {
+  const skinLabel = document.getElementById('current-skin-label');
+  if (skinLabel) skinLabel.innerText = `بشرتك: ${skinType}`;
+} catch (e) {}
+
+// 2. التحقق التلقائي من حالة زر الجرس
+try {
+  if (localStorage.getItem('notifEnabled') === 'true' && ("Notification" in window && Notification.permission === "granted")) {
+    const btn = document.getElementById('notif-btn');
+    if (btn) btn.innerText = "✅";
+  }
+} catch (e) {}
 
 let weatherNotifTitle = "تذكير العناية ببشرتك 💜";
 let weatherNotifBody = `حان موعد شرب الماء للحفاظ على ترطيب بشرتك الـ ${skinType}!`;
@@ -16,108 +20,66 @@ let weatherNotifBody = `حان موعد شرب الماء للحفاظ على ت
 let currentLat = localStorage.getItem('savedLat') || 33.5567;
 let currentLon = localStorage.getItem('savedLon') || 36.3653;
 
-// تجهيز خانة وقت التحديث تحت درجة الحرارة
-const tempCard = document.querySelector('.temp-card');
-let timeBadge = document.getElementById('last-update-time');
-if (tempCard && !timeBadge) {
-  tempCard.style.flexDirection = "column";
-  tempCard.style.gap = "6px";
-  
-  const topRow = document.createElement('div');
-  topRow.style.display = "flex";
-  topRow.style.alignItems = "center";
-  topRow.style.gap = "16px";
-  
-  const iconEl = document.getElementById('weather-icon');
+// 3. جلب الطقس الحقيقي بأبسط وأضمن طريقة دون تغيير عناصر الصفحة
+async function getWeatherNow(lat, lon) {
   const tempEl = document.getElementById('temp-value');
-  topRow.appendChild(iconEl);
-  topRow.appendChild(tempEl);
-  
-  timeBadge = document.createElement('span');
-  timeBadge.id = 'last-update-time';
-  timeBadge.style.fontSize = "12px";
-  timeBadge.style.color = "#7e22ce";
-  timeBadge.style.fontWeight = "600";
-  
-  tempCard.innerHTML = '';
-  tempCard.appendChild(topRow);
-  tempCard.appendChild(timeBadge);
-}
-
-// 1. طلب الموقع وجلب الطقس
-function initLiveWeather() {
-  fetchLiveTemperature(currentLat, currentLon);
-
-  if ("geolocation" in navigator) {
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        currentLat = position.coords.latitude;
-        currentLon = position.coords.longitude;
-        localStorage.setItem('savedLat', currentLat);
-        localStorage.setItem('savedLon', currentLon);
-        fetchLiveTemperature(currentLat, currentLon);
-      },
-      () => {},
-      { enableHighAccuracy: true, timeout: 6000, maximumAge: 0 }
-    );
-  }
-}
-
-// 2. الاتصال بالسيرفر برابط مشفر سليم 100%
-async function fetchLiveTemperature(lat, lon) {
-  const timeEl = document.getElementById('last-update-time');
-  if (timeEl) timeEl.innerText = "جاري تحديث الطقس...";
+  const iconEl = document.getElementById('weather-icon');
+  if (!tempEl) return;
 
   const cleanEndpoint = atob("aHR0cHM6Ly9hcGkub3Blbi1tZXRlby5jb20vdjEvZm9yZWNhc3Q=");
   const fullUrl = `${cleanEndpoint}?latitude=${lat}&longitude=${lon}&current=temperature_2m,is_day&timezone=auto&nocache=${Date.now()}`;
 
   try {
     const response = await fetch(fullUrl);
-    if (!response.ok) throw new Error("Server error");
-    
     const data = await response.json();
-    const exactTemp = Math.round(data.current.temperature_2m);
+    const temp = Math.round(data.current.temperature_2m);
     const isDay = data.current.is_day;
 
-    updateWeatherScreen(exactTemp, isDay);
-    
-    const now = new Date();
-    const timeString = now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' });
-    if (timeEl) timeEl.innerText = `محدّث الآن • ${timeString}`;
+    tempEl.innerText = `${temp}°C`;
 
-  } catch (error) {
-    if (timeEl) timeEl.innerText = "تعذر الاتصال بالسيرفر";
+    if (iconEl) {
+      if (temp >= 28) iconEl.innerText = isDay ? "☀️" : "🌡️";
+      else if (temp <= 15) iconEl.innerText = "❄️";
+      else iconEl.innerText = isDay ? "🌤️" : "🌙";
+    }
+
+    if (temp >= 28) {
+      weatherNotifTitle = "الجو حار الآن ☀️💧";
+      weatherNotifBody = `اشربي كوباً من الماء الآن للحفاظ على ترطيب بشرتك الـ ${skinType}.`;
+    } else if (temp <= 15) {
+      weatherNotifTitle = "الجو بارد الآن ❄️🧴";
+      weatherNotifBody = `الهواء البارد يجفف البشرة الـ ${skinType}، ضعي لمسة من المرطب الآن.`;
+    }
+
+    if (skinType === 'حساسة') {
+      weatherNotifTitle = "عناية لطيفة ببشرتك الحساسة 🌸";
+      weatherNotifBody = "تذكري استشارة طبيبك المختص والالتزام بالترطيب الطبي اللطيف وشرب الماء.";
+    }
+  } catch (err) {
+    tempEl.innerText = "--°C";
   }
 }
 
-// 3. تحديث الشاشة والتنبيهات
-function updateWeatherScreen(temp, isDay) {
-  const tempEl = document.getElementById('temp-value');
-  const iconEl = document.getElementById('weather-icon');
+// 4. تحديد الموقع تلقائياً وتشغيل الطقس
+function startWeather() {
+  getWeatherNow(currentLat, currentLon);
 
-  tempEl.innerText = `${temp}°C`;
-
-  if (temp >= 28) {
-    iconEl.innerText = isDay ? "☀️" : "🌡️";
-    weatherNotifTitle = "الجو حار الآن ☀️💧";
-    weatherNotifBody = `اشربي كوباً من الماء الآن للحفاظ على ترطيب بشرتك الـ ${skinType}.`;
-  } else if (temp <= 15) {
-    iconEl.innerText = "❄️";
-    weatherNotifTitle = "الجو بارد الآن ❄️🧴";
-    weatherNotifBody = `الهواء البارد يجفف البشرة الـ ${skinType}، ضعي لمسة من المرطب الآن.`;
-  } else {
-    iconEl.innerText = isDay ? "🌤️" : "🌙";
-    weatherNotifTitle = "تذكير الترطيب الدوري ✨";
-    weatherNotifBody = `حان وقت شرب الماء وتجديد العناية ببشرتك الـ ${skinType}.`;
-  }
-
-  if (skinType === 'حساسة') {
-    weatherNotifTitle = "عناية لطيفة ببشرتك الحساسة 🌸";
-    weatherNotifBody = "تذكري استشارة طبيبك المختص والالتزام بالترطيب الطبي اللطيف وشرب الماء.";
+  if ("geolocation" in navigator) {
+    navigator.geolocation.getCurrentPosition(
+      function(pos) {
+        currentLat = pos.coords.latitude;
+        currentLon = pos.coords.longitude;
+        localStorage.setItem('savedLat', currentLat);
+        localStorage.setItem('savedLon', currentLon);
+        getWeatherNow(currentLat, currentLon);
+      },
+      function() {},
+      { timeout: 6000 }
+    );
   }
 }
 
-// 4. تفعيل الإشعارات وإرسال تنبيه فوري عند الضغط على الجرس (نسخة واحدة نظيفة)
+// 5. زر الجرس لتفعيل التنبيهات فوراً
 function enableMobileNotifications() {
   const btn = document.getElementById('notif-btn');
 
@@ -131,43 +93,20 @@ function enableMobileNotifications() {
       localStorage.setItem('notifEnabled', 'true');
       if (btn) btn.innerText = "✅";
 
-      // إرسال إشعار فوري مباشر للهاتف
       try {
         new Notification("تم تفعيل التنبيهات بنجاح 💜", {
           body: `سنذكركِ بشرب الماء والعناية ببشرتك الـ ${skinType} باستمرار!`
         });
       } catch (e) {}
 
-      // إرسال إشعار إضافي عبر نظام الأندرويد إذا كان جاهزاً
-      if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
-        navigator.serviceWorker.ready.then(function(reg) {
-          reg.showNotification("تذكير بشرتك نشط ✨", {
-            body: `أهلاً بكِ! إشعارات الترطيب مفعلة لبشرتك الـ ${skinType}.`
-          });
-        });
-      }
-
       alert("تم تفعيل التنبيهات بنجاح 💜\nسيتم تذكيركِ بشرب الماء والروتين المخصص لبشرتك الـ " + skinType + ".");
     } else {
-      alert("تم حظر الإشعارات في المتصفح. افتحي إعدادات المتصفح واسمحي بالإشعارات لهذا الموقع.");
+      alert("تم حظر الإشعارات. يرجى السماح بها من إعدادات المتصفح.");
     }
   });
 }
 
-// 5. التحديث الدوري والتذكيرات كل ساعتين
-function startAutoSystem() {
-  setInterval(() => {
-    fetchLiveTemperature(currentLat, currentLon);
-  }, 5 * 60 * 1000);
-
-  setInterval(() => {
-    if ("Notification" in window && Notification.permission === "granted") {
-      new Notification(weatherNotifTitle, { body: weatherNotifBody });
-    }
-  }, 2 * 60 * 60 * 1000);
-}
-
-// 6. التنقل
+// 6. الانتقال عند النقر على الدائرتين
 function openRoutine(type) {
   if (type === 'daily') {
     window.location.href = 'indx2.html';
@@ -176,5 +115,18 @@ function openRoutine(type) {
   }
 }
 
-initLiveWeather();
-startAutoSystem();
+// 7. مؤقت التحديث والتنبيهات
+setInterval(function() {
+  getWeatherNow(currentLat, currentLon);
+}, 5 * 60 * 1000);
+
+setInterval(function() {
+  if ("Notification" in window && Notification.permission === "granted") {
+    try {
+      new Notification(weatherNotifTitle, { body: weatherNotifBody });
+    } catch (e) {}
+  }
+}, 2 * 60 * 60 * 1000);
+
+// التشغيل الفوري
+startWeather();
