@@ -8,7 +8,7 @@ try {
 
 // 2. التحقق التلقائي من حالة زر الجرس
 try {
-  if (localStorage.getItem('notifEnabled') === 'true' && ("Notification" in window && Notification.permission === "granted")) {
+  if (localStorage.getItem('notifEnabled') === 'true') {
     const btn = document.getElementById('notif-btn');
     if (btn) btn.innerText = "✅";
   }
@@ -20,7 +20,7 @@ let weatherNotifBody = `حان موعد شرب الماء للحفاظ على ت
 let currentLat = localStorage.getItem('savedLat') || 33.5567;
 let currentLon = localStorage.getItem('savedLon') || 36.3653;
 
-// 3. جلب الطقس الحقيقي بأبسط وأضمن طريقة دون تغيير عناصر الصفحة
+// 3. جلب الطقس الحقيقي بأبسط وأضمن طريقة
 async function getWeatherNow(lat, lon) {
   const tempEl = document.getElementById('temp-value');
   const iconEl = document.getElementById('weather-icon');
@@ -79,31 +79,70 @@ function startWeather() {
   }
 }
 
-// 5. زر الجرس لتفعيل التنبيهات فوراً
+// 5. زر الجرس: يفعّل الإشعارات + ينشئ منبهاً يومياً رسمياً في تقويم الجوال يعمل حتى والتطبيق مغلق
 function enableMobileNotifications() {
   const btn = document.getElementById('notif-btn');
 
-  if (!("Notification" in window)) {
-    alert("تذكري شرب الماء والالتزام بروتين بشرتك الـ " + skinType + " يومياً 💜");
-    return;
+  if ("Notification" in window) {
+    Notification.requestPermission().then(function(permission) {
+      if (permission === "granted") {
+        localStorage.setItem('notifEnabled', 'true');
+        if (btn) btn.innerText = "✅";
+        try {
+          new Notification("تم تفعيل التنبيهات بنجاح 💜", {
+            body: `سنضيف الآن منبهاً يومياً لجوالكِ ليعمل حتى والتطبيق مغلق!`
+          });
+        } catch (e) {}
+      }
+    });
   }
 
-  Notification.requestPermission().then(function(permission) {
-    if (permission === "granted") {
-      localStorage.setItem('notifEnabled', 'true');
-      if (btn) btn.innerText = "✅";
+  const skinNote = skinType === 'حساسة' 
+    ? "تذكير لطيف لبشرتك الحساسة: اشربي كوب ماء والتزمي بمنتجات طبيبك المختص 🌸" 
+    : `تذكير العناية ببشرتك الـ ${skinType}: اشربي كوباً من الماء وابدئي روتينك اليومي 💜`;
 
-      try {
-        new Notification("تم تفعيل التنبيهات بنجاح 💜", {
-          body: `سنذكركِ بشرب الماء والعناية ببشرتك الـ ${skinType} باستمرار!`
-        });
-      } catch (e) {}
+  const icsContent = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Dawrat Bashratk//Smart Reminder//AR",
+    "BEGIN:VEVENT",
+    "SUMMARY:💧💜 تذكير شرب الماء والعناية ببشرتك",
+    "DESCRIPTION:" + skinNote,
+    "DTSTART:20261227T090000",
+    "DTEND:20261227T091500",
+    "RRULE:FREQ=DAILY",
+    "BEGIN:VALARM",
+    "TRIGGER:-PT0M",
+    "ACTION:DISPLAY",
+    "DESCRIPTION:حان موعد شرب الماء والعناية ببشرتك!",
+    "END:VALARM",
+    "END:VEVENT",
+    "BEGIN:VEVENT",
+    "SUMMARY:🌙✨ موعد الروتين المسائي لبشرتك",
+    "DESCRIPTION:" + skinNote,
+    "DTSTART:20261227T210000",
+    "DTEND:20261227T211500",
+    "RRULE:FREQ=DAILY",
+    "BEGIN:VALARM",
+    "TRIGGER:-PT0M",
+    "ACTION:DISPLAY",
+    "DESCRIPTION:حان موعد الروتين المسائي وشرب الماء!",
+    "END:VALARM",
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ].join("\r\n");
 
-      alert("تم تفعيل التنبيهات بنجاح 💜\nسيتم تذكيركِ بشرب الماء والروتين المخصص لبشرتك الـ " + skinType + ".");
-    } else {
-      alert("تم حظر الإشعارات. يرجى السماح بها من إعدادات المتصفح.");
-    }
-  });
+  const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "skin-routine-reminder.ics";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+
+  localStorage.setItem('notifEnabled', 'true');
+  if (btn) btn.innerText = "✅";
+  alert("تم تجهيز ملف المنبه اليومي لجوالكِ 💜\nافتحي الملف الذي نزل الآن واضغطي (حفظ) ليذكركِ جوالكِ يومياً الساعة 9 صباحاً و 9 مساءً حتى والتطبيق مغلق!");
 }
 
 // 6. الانتقال عند النقر على الدائرتين
@@ -115,7 +154,7 @@ function openRoutine(type) {
   }
 }
 
-// 7. مؤقت التحديث والتنبيهات
+// 7. مؤقت التحديث والتنبيهات داخل التطبيق
 setInterval(function() {
   getWeatherNow(currentLat, currentLon);
 }, 5 * 60 * 1000);
