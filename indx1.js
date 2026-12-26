@@ -1,12 +1,10 @@
 const skinType = localStorage.getItem('userSkinType') || 'عادية';
 
-// 1. تحديث اسم البشرة في الشريط العلوي
 try {
   const skinLabel = document.getElementById('current-skin-label');
   if (skinLabel) skinLabel.innerText = `بشرتك: ${skinType}`;
 } catch (e) {}
 
-// 2. التحقق التلقائي من حالة زر الجرس
 try {
   if (localStorage.getItem('notifEnabled') === 'true') {
     const btn = document.getElementById('notif-btn');
@@ -20,7 +18,6 @@ let weatherNotifBody = `حان موعد شرب الماء للحفاظ على ت
 let currentLat = localStorage.getItem('savedLat') || 33.5567;
 let currentLon = localStorage.getItem('savedLon') || 36.3653;
 
-// 3. جلب الطقس الحقيقي بأبسط وأضمن طريقة
 async function getWeatherNow(lat, lon) {
   const tempEl = document.getElementById('temp-value');
   const iconEl = document.getElementById('weather-icon');
@@ -60,7 +57,6 @@ async function getWeatherNow(lat, lon) {
   }
 }
 
-// 4. تحديد الموقع تلقائياً وتشغيل الطقس
 function startWeather() {
   getWeatherNow(currentLat, currentLon);
 
@@ -79,7 +75,6 @@ function startWeather() {
   }
 }
 
-// 5. زر الجرس: يفعّل الإشعارات + ينشئ منبهاً يومياً رسمياً في تقويم الجوال يعمل حتى والتطبيق مغلق
 function enableMobileNotifications() {
   const btn = document.getElementById('notif-btn');
 
@@ -89,8 +84,8 @@ function enableMobileNotifications() {
         localStorage.setItem('notifEnabled', 'true');
         if (btn) btn.innerText = "✅";
         try {
-          new Notification("تم تفعيل التنبيهات بنجاح 💜", {
-            body: `سنضيف الآن منبهاً يومياً لجوالكِ ليعمل حتى والتطبيق مغلق!`
+          new Notification("تم تحديث المنبهات بنجاح 💜", {
+            body: `جدول منبهاتكِ اليومية المخصص لبشرتكِ جاهز الآن!`
           });
         } catch (e) {}
       }
@@ -98,35 +93,83 @@ function enableMobileNotifications() {
   }
 
   const skinNote = skinType === 'حساسة' 
-    ? "تذكير لطيف لبشرتك الحساسة: اشربي كوب ماء والتزمي بمنتجات طبيبك المختص 🌸" 
-    : `تذكير العناية ببشرتك الـ ${skinType}: اشربي كوباً من الماء وابدئي روتينك اليومي 💜`;
+    ? "عناية لطيفة ببشرتك الحساسة: اشربي كوب ماء والتزمي بتوصيات طبيبك المختص 🌸" 
+    : `عناية بشرتك الـ ${skinType}: اشربي كوباً من الماء والتزمي بخطواتك اليومية 💜`;
 
   const icsContent = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
     "PRODID:-//Dawrat Bashratk//Smart Reminder//AR",
     "BEGIN:VEVENT",
-    "SUMMARY:💧💜 تذكير شرب الماء والعناية ببشرتك",
+    "SUMMARY:☀️✨ ابدئي روتينكِ الصباحي الآن",
     "DESCRIPTION:" + skinNote,
-    "DTSTART:20261227T090000",
-    "DTEND:20261227T091500",
+    "DTSTART:20261227T083000",
+    "DTEND:20261227T084500",
     "RRULE:FREQ=DAILY",
     "BEGIN:VALARM",
     "TRIGGER:-PT0M",
     "ACTION:DISPLAY",
-    "DESCRIPTION:حان موعد شرب الماء والعناية ببشرتك!",
+    "DESCRIPTION:صباح الجمال! حان وقت بدء روتينكِ الصباحي.",
     "END:VALARM",
     "END:VEVENT",
     "BEGIN:VEVENT",
-    "SUMMARY:🌙✨ موعد الروتين المسائي لبشرتك",
+    "SUMMARY:💧☀️ تذكير الصباح: اشربي كوباً من الماء",
+    "DESCRIPTION:ابدئي يومكِ بنشاط وترطيب لبشرتكِ الـ " + skinType + "!",
+    "DTSTART:20261227T100000",
+    "DTEND:20261227T101500",
+    "RRULE:FREQ=DAILY",
+    "BEGIN:VALARM",
+    "TRIGGER:-PT0M",
+    "ACTION:DISPLAY",
+    "DESCRIPTION:حان موعد شرب الماء في الصباح لترطيب بشرتك!",
+    "END:VALARM",
+    "END:VEVENT",
+    "BEGIN:VEVENT",
+    "SUMMARY:💧💙 تذكير الظهر: اشربي كوباً من الماء",
+    "DESCRIPTION:الماء سر نضارة بشرتكِ الـ " + skinType + "، اشربي كوباً منعشاً الآن!",
+    "DTSTART:20261227T140000",
+    "DTEND:20261227T141500",
+    "RRULE:FREQ=DAILY",
+    "BEGIN:VALARM",
+    "TRIGGER:-PT0M",
+    "ACTION:DISPLAY",
+    "DESCRIPTION:حان موعد شرب الماء في منتصف النهار لترطيب بشرتك!",
+    "END:VALARM",
+    "END:VEVENT",
+    "BEGIN:VEVENT",
+    "SUMMARY:💧✨ تذكير العصر: اشربي كوباً من الماء",
+    "DESCRIPTION:جددي ترطيب بشرتكِ الـ " + skinType + " بكوب من الماء الآن!",
+    "DTSTART:20261227T170000",
+    "DTEND:20261227T171500",
+    "RRULE:FREQ=DAILY",
+    "BEGIN:VALARM",
+    "TRIGGER:-PT0M",
+    "ACTION:DISPLAY",
+    "DESCRIPTION:حان موعد شرب الماء في العصر للحفاظ على نضارتك!",
+    "END:VALARM",
+    "END:VEVENT",
+    "BEGIN:VEVENT",
+    "SUMMARY:🌙✨ ابدئي روتينكِ المسائي الآن",
     "DESCRIPTION:" + skinNote,
+    "DTSTART:20261227T203000",
+    "DTEND:20261227T204500",
+    "RRULE:FREQ=DAILY",
+    "BEGIN:VALARM",
+    "TRIGGER:-PT0M",
+    "ACTION:DISPLAY",
+    "DESCRIPTION:مساء النضارة! حان وقت بدء روتينكِ المسائي.",
+    "END:VALARM",
+    "END:VEVENT",
+    "BEGIN:VEVENT",
+    "SUMMARY:💜✅ هل أنجزتِ روتينكِ اليوم؟",
+    "DESCRIPTION:تأكدي من إتمام خطواتكِ اليومية وشرب الماء وعلّمي عليها في التطبيق!",
     "DTSTART:20261227T210000",
     "DTEND:20261227T211500",
     "RRULE:FREQ=DAILY",
     "BEGIN:VALARM",
     "TRIGGER:-PT0M",
     "ACTION:DISPLAY",
-    "DESCRIPTION:حان موعد الروتين المسائي وشرب الماء!",
+    "DESCRIPTION:هل أنجزتِ روتينكِ اليوم؟ افتحي التطبيق وتحققي من خطواتك!",
     "END:VALARM",
     "END:VEVENT",
     "END:VCALENDAR"
@@ -142,10 +185,9 @@ function enableMobileNotifications() {
 
   localStorage.setItem('notifEnabled', 'true');
   if (btn) btn.innerText = "✅";
-  alert("تم تجهيز ملف المنبه اليومي لجوالكِ 💜\nافتحي الملف الذي نزل الآن واضغطي (حفظ) ليذكركِ جوالكِ يومياً الساعة 9 صباحاً و 9 مساءً حتى والتطبيق مغلق!");
+  alert("تم تجهيز جدول المنبهات اليومية الكامل 💜\nافتحي الملف الذي نزل الآن واضغطي (إضافة) لتفعيل:\n• 8:30 ص: بدء الروتين الصباحي\n• 10:00 ص: تذكير شرب الماء\n• 2:00 ظهراً: تذكير شرب الماء\n• 5:00 عصراً: تذكير شرب الماء\n• 8:30 م: بدء الروتين المسائي\n• 9:00 م: هل أنجزتِ روتينكِ اليوم؟");
 }
 
-// 6. الانتقال عند النقر على الدائرتين
 function openRoutine(type) {
   if (type === 'daily') {
     window.location.href = 'indx2.html';
@@ -154,7 +196,6 @@ function openRoutine(type) {
   }
 }
 
-// 7. مؤقت التحديث والتنبيهات داخل التطبيق
 setInterval(function() {
   getWeatherNow(currentLat, currentLon);
 }, 5 * 60 * 1000);
@@ -167,5 +208,4 @@ setInterval(function() {
   }
 }, 2 * 60 * 60 * 1000);
 
-// التشغيل الفوري
 startWeather();
