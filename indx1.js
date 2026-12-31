@@ -12,9 +12,6 @@ try {
   }
 } catch (e) {}
 
-let weatherNotifTitle = "تذكير العناية ببشرتك 💜";
-let weatherNotifBody = `حان موعد شرب الماء للحفاظ على ترطيب بشرتك الـ ${skinType}!`;
-
 let currentLat = localStorage.getItem('savedLat') || 33.5567;
 let currentLon = localStorage.getItem('savedLon') || 36.3653;
 
@@ -39,19 +36,6 @@ async function getWeatherNow(lat, lon) {
       else if (temp <= 15) iconEl.innerText = "❄️";
       else iconEl.innerText = isDay ? "🌤️" : "🌙";
     }
-
-    if (temp >= 28) {
-      weatherNotifTitle = "الجو حار الآن ☀️💧";
-      weatherNotifBody = `اشربي كوباً من الماء الآن للحفاظ على ترطيب بشرتك الـ ${skinType}.`;
-    } else if (temp <= 15) {
-      weatherNotifTitle = "الجو بارد الآن ❄️🧴";
-      weatherNotifBody = `الهواء البارد يجفف البشرة الـ ${skinType}، ضعي لمسة من المرطب الآن.`;
-    }
-
-    if (skinType === 'حساسة') {
-      weatherNotifTitle = "عناية لطيفة ببشرتك الحساسة 🌸";
-      weatherNotifBody = "تذكري استشارة طبيبك المختص والالتزام بالترطيب الطبي اللطيف وشرب الماء.";
-    }
   } catch (err) {
     tempEl.innerText = "--°C";
   }
@@ -75,6 +59,25 @@ function startWeather() {
   }
 }
 
+// دالة مساعدة لإنشاء كل منبه بتوقيت دمشق الدقيق وبدون تكرار
+function createEventBlock(uid, title, desc, timeStr) {
+  return [
+    "BEGIN:VEVENT",
+    `UID:${uid}@dawratbashratk`,
+    `SUMMARY:${title}`,
+    `DESCRIPTION:${desc}`,
+    `DTSTART;TZID=Asia/Damascus:20270101T${timeStr}`,
+    `DTEND;TZID=Asia/Damascus:20270101T${timeStr}`,
+    "RRULE:FREQ=DAILY",
+    "BEGIN:VALARM",
+    "TRIGGER:PT0S",
+    "ACTION:DISPLAY",
+    `DESCRIPTION:${title}`,
+    "END:VALARM",
+    "END:VEVENT"
+  ].join("\r\n");
+}
+
 function enableMobileNotifications() {
   const btn = document.getElementById('notif-btn');
 
@@ -83,109 +86,51 @@ function enableMobileNotifications() {
       if (permission === "granted") {
         localStorage.setItem('notifEnabled', 'true');
         if (btn) btn.innerText = "✅";
-        try {
-          new Notification("تم تحديث المنبهات بنجاح 💜", {
-            body: `جدول منبهاتكِ اليومية المخصص لبشرتكِ جاهز الآن!`
-          });
-        } catch (e) {}
       }
     });
   }
 
   const skinNote = skinType === 'حساسة' 
-    ? "عناية لطيفة ببشرتك الحساسة: اشربي كوب ماء والتزمي بتوصيات طبيبك المختص 🌸" 
-    : `عناية بشرتك الـ ${skinType}: اشربي كوباً من الماء والتزمي بخطواتك اليومية 💜`;
+    ? "التزمي بالترطيب الطبي اللطيف الموصى به لبشرتك الحساسة 🌸" 
+    : `تذكير مخصص لبشرتك الـ ${skinType} 💜`;
+
+  const waterNote = `الماء سر نضارة بشرتكِ الـ ${skinType}، اشربي كوباً من الماء الآن!`;
+
+  const events = [
+    // مواعيد الروتين والمتابعة
+    createEventBlock("routine-am", "☀️ ابدئي روتينكِ الصباحي", skinNote, "083000"),
+    createEventBlock("routine-pm", "🌙 ابدئي روتينكِ المسائي", skinNote, "203000"),
+    createEventBlock("daily-check", "💜 هل أنجزتِ روتينكِ اليوم؟", "تأكدي من إتمام خطواتكِ اليومية وشرب الماء قبل النوم ✅", "213000"),
+
+    // تذكير شرب الماء الدائم كل ساعتين (من 10 صباحاً حتى 8 مساءً)
+    createEventBlock("water-10", "💧 حان موعد شرب الماء (10:00 ص)", waterNote, "100000"),
+    createEventBlock("water-12", "💧 حان موعد شرب الماء (12:00 ظ)", waterNote, "120000"),
+    createEventBlock("water-14", "💧 حان موعد شرب الماء (2:00 ظ)", waterNote, "140000"),
+    createEventBlock("water-16", "💧 حان موعد شرب الماء (4:00 ع)", waterNote, "160000"),
+    createEventBlock("water-18", "💧 حان موعد شرب الماء (6:00 م)", waterNote, "180000"),
+    createEventBlock("water-20", "💧 حان موعد شرب الماء (8:00 م)", waterNote, "200000")
+  ];
 
   const icsContent = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Dawrat Bashratk//Smart Reminder//AR",
-    "BEGIN:VEVENT",
-    "SUMMARY:☀️✨ ابدئي روتينكِ الصباحي الآن",
-    "DESCRIPTION:" + skinNote,
-    "DTSTART:20261227T083000",
-    "DTEND:20261227T084500",
-    "RRULE:FREQ=DAILY",
-    "BEGIN:VALARM",
-    "TRIGGER:-PT0M",
-    "ACTION:DISPLAY",
-    "DESCRIPTION:صباح الجمال! حان وقت بدء روتينكِ الصباحي.",
-    "END:VALARM",
-    "END:VEVENT",
-    "BEGIN:VEVENT",
-    "SUMMARY:💧☀️ تذكير الصباح: اشربي كوباً من الماء",
-    "DESCRIPTION:ابدئي يومكِ بنشاط وترطيب لبشرتكِ الـ " + skinType + "!",
-    "DTSTART:20261227T100000",
-    "DTEND:20261227T101500",
-    "RRULE:FREQ=DAILY",
-    "BEGIN:VALARM",
-    "TRIGGER:-PT0M",
-    "ACTION:DISPLAY",
-    "DESCRIPTION:حان موعد شرب الماء في الصباح لترطيب بشرتك!",
-    "END:VALARM",
-    "END:VEVENT",
-    "BEGIN:VEVENT",
-    "SUMMARY:💧💙 تذكير الظهر: اشربي كوباً من الماء",
-    "DESCRIPTION:الماء سر نضارة بشرتكِ الـ " + skinType + "، اشربي كوباً منعشاً الآن!",
-    "DTSTART:20261227T140000",
-    "DTEND:20261227T141500",
-    "RRULE:FREQ=DAILY",
-    "BEGIN:VALARM",
-    "TRIGGER:-PT0M",
-    "ACTION:DISPLAY",
-    "DESCRIPTION:حان موعد شرب الماء في منتصف النهار لترطيب بشرتك!",
-    "END:VALARM",
-    "END:VEVENT",
-    "BEGIN:VEVENT",
-    "SUMMARY:💧✨ تذكير العصر: اشربي كوباً من الماء",
-    "DESCRIPTION:جددي ترطيب بشرتكِ الـ " + skinType + " بكوب من الماء الآن!",
-    "DTSTART:20261227T170000",
-    "DTEND:20261227T171500",
-    "RRULE:FREQ=DAILY",
-    "BEGIN:VALARM",
-    "TRIGGER:-PT0M",
-    "ACTION:DISPLAY",
-    "DESCRIPTION:حان موعد شرب الماء في العصر للحفاظ على نضارتك!",
-    "END:VALARM",
-    "END:VEVENT",
-    "BEGIN:VEVENT",
-    "SUMMARY:🌙✨ ابدئي روتينكِ المسائي الآن",
-    "DESCRIPTION:" + skinNote,
-    "DTSTART:20261227T203000",
-    "DTEND:20261227T204500",
-    "RRULE:FREQ=DAILY",
-    "BEGIN:VALARM",
-    "TRIGGER:-PT0M",
-    "ACTION:DISPLAY",
-    "DESCRIPTION:مساء النضارة! حان وقت بدء روتينكِ المسائي.",
-    "END:VALARM",
-    "END:VEVENT",
-    "BEGIN:VEVENT",
-    "SUMMARY:💜✅ هل أنجزتِ روتينكِ اليوم؟",
-    "DESCRIPTION:تأكدي من إتمام خطواتكِ اليومية وشرب الماء وعلّمي عليها في التطبيق!",
-    "DTSTART:20261227T210000",
-    "DTEND:20261227T211500",
-    "RRULE:FREQ=DAILY",
-    "BEGIN:VALARM",
-    "TRIGGER:-PT0M",
-    "ACTION:DISPLAY",
-    "DESCRIPTION:هل أنجزتِ روتينكِ اليوم؟ افتحي التطبيق وتحققي من خطواتك!",
-    "END:VALARM",
-    "END:VEVENT",
+    "PRODID:-//Dawrat Bashratk//Water & Routine//AR",
+    "X-WR-TIMEZONE:Asia/Damascus",
+    ...events,
     "END:VCALENDAR"
   ].join("\r\n");
 
   const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
-  link.download = "skin-routine-reminder.ics";
+  link.download = "skin-water-schedule.ics";
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
 
   localStorage.setItem('notifEnabled', 'true');
   if (btn) btn.innerText = "✅";
-  alert("تم تجهيز جدول المنبهات اليومية الكامل 💜\nافتحي الملف الذي نزل الآن واضغطي (إضافة) لتفعيل:\n• 8:30 ص: بدء الروتين الصباحي\n• 10:00 ص: تذكير شرب الماء\n• 2:00 ظهراً: تذكير شرب الماء\n• 5:00 عصراً: تذكير شرب الماء\n• 8:30 م: بدء الروتين المسائي\n• 9:00 م: هل أنجزتِ روتينكِ اليوم؟");
+  alert("تم تجهيز جدول الماء الدائم كل ساعتين والروتين 💜\n• شرب الماء: كل ساعتين (10 ص، 12 ظ، 2 ظ، 4 ع، 6 م، 8 م)\n• الروتين: 8:30 ص و 8:30 م\n• متابعة الإنجاز: 9:30 م\n\nافتحي الملف الذي نزل واضغطي (إضافة).");
 }
 
 function openRoutine(type) {
@@ -199,13 +144,5 @@ function openRoutine(type) {
 setInterval(function() {
   getWeatherNow(currentLat, currentLon);
 }, 5 * 60 * 1000);
-
-setInterval(function() {
-  if ("Notification" in window && Notification.permission === "granted") {
-    try {
-      new Notification(weatherNotifTitle, { body: weatherNotifBody });
-    } catch (e) {}
-  }
-}, 2 * 60 * 60 * 1000);
 
 startWeather();
