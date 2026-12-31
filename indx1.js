@@ -59,18 +59,17 @@ function startWeather() {
   }
 }
 
-// دالة مساعدة لإنشاء كل منبه بتوقيت دمشق الدقيق وبدون تكرار
-function createEventBlock(uid, title, desc, timeStr) {
+function createEventBlock(uid, title, desc, startStr, endStr) {
   return [
     "BEGIN:VEVENT",
     `UID:${uid}@dawratbashratk`,
     `SUMMARY:${title}`,
     `DESCRIPTION:${desc}`,
-    `DTSTART;TZID=Asia/Damascus:20270101T${timeStr}`,
-    `DTEND;TZID=Asia/Damascus:20270101T${timeStr}`,
+    `DTSTART:20270101T${startStr}`,
+    `DTEND:20270101T${endStr}`,
     "RRULE:FREQ=DAILY",
     "BEGIN:VALARM",
-    "TRIGGER:PT0S",
+    "TRIGGER:-PT0M",
     "ACTION:DISPLAY",
     `DESCRIPTION:${title}`,
     "END:VALARM",
@@ -97,25 +96,22 @@ function enableMobileNotifications() {
   const waterNote = `الماء سر نضارة بشرتكِ الـ ${skinType}، اشربي كوباً من الماء الآن!`;
 
   const events = [
-    // مواعيد الروتين والمتابعة
-    createEventBlock("routine-am", "☀️ ابدئي روتينكِ الصباحي", skinNote, "083000"),
-    createEventBlock("routine-pm", "🌙 ابدئي روتينكِ المسائي", skinNote, "203000"),
-    createEventBlock("daily-check", "💜 هل أنجزتِ روتينكِ اليوم؟", "تأكدي من إتمام خطواتكِ اليومية وشرب الماء قبل النوم ✅", "213000"),
+    createEventBlock("routine-am", "☀️ ابدئي روتينكِ الصباحي", skinNote, "083000", "083500"),
+    createEventBlock("routine-pm", "🌙 ابدئي روتينكِ المسائي", skinNote, "203000", "203500"),
+    createEventBlock("daily-check", "💜 هل أنجزتِ روتينكِ اليوم؟", "تأكدي من إتمام خطواتكِ اليومية وشرب الماء قبل النوم ✅", "213000", "213500"),
 
-    // تذكير شرب الماء الدائم كل ساعتين (من 10 صباحاً حتى 8 مساءً)
-    createEventBlock("water-10", "💧 حان موعد شرب الماء (10:00 ص)", waterNote, "100000"),
-    createEventBlock("water-12", "💧 حان موعد شرب الماء (12:00 ظ)", waterNote, "120000"),
-    createEventBlock("water-14", "💧 حان موعد شرب الماء (2:00 ظ)", waterNote, "140000"),
-    createEventBlock("water-16", "💧 حان موعد شرب الماء (4:00 ع)", waterNote, "160000"),
-    createEventBlock("water-18", "💧 حان موعد شرب الماء (6:00 م)", waterNote, "180000"),
-    createEventBlock("water-20", "💧 حان موعد شرب الماء (8:00 م)", waterNote, "200000")
+    createEventBlock("water-10", "💧 حان موعد شرب الماء (10:00 ص)", waterNote, "100000", "100500"),
+    createEventBlock("water-12", "💧 حان موعد شرب الماء (12:00 ظ)", waterNote, "120000", "120500"),
+    createEventBlock("water-14", "💧 حان موعد شرب الماء (2:00 ظ)", waterNote, "140000", "140500"),
+    createEventBlock("water-16", "💧 حان موعد شرب الماء (4:00 ع)", waterNote, "160000", "160500"),
+    createEventBlock("water-18", "💧 حان موعد شرب الماء (6:00 م)", waterNote, "180000", "180500"),
+    createEventBlock("water-20", "💧 حان موعد شرب الماء (8:00 م)", waterNote, "200000", "200500")
   ];
 
   const icsContent = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
     "PRODID:-//Dawrat Bashratk//Water & Routine//AR",
-    "X-WR-TIMEZONE:Asia/Damascus",
     ...events,
     "END:VCALENDAR"
   ].join("\r\n");
@@ -130,7 +126,7 @@ function enableMobileNotifications() {
 
   localStorage.setItem('notifEnabled', 'true');
   if (btn) btn.innerText = "✅";
-  alert("تم تجهيز جدول الماء الدائم كل ساعتين والروتين 💜\n• شرب الماء: كل ساعتين (10 ص، 12 ظ، 2 ظ، 4 ع، 6 م، 8 م)\n• الروتين: 8:30 ص و 8:30 م\n• متابعة الإنجاز: 9:30 م\n\nافتحي الملف الذي نزل واضغطي (إضافة).");
+  alert("تم تجهيز الملف المحدّث 💜\nافتحي الملف الذي نزل الآن واضغطي (إضافة) في التقويم.");
 }
 
 function openRoutine(type) {
