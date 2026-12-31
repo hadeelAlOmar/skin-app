@@ -59,74 +59,46 @@ function startWeather() {
   }
 }
 
-function createEventBlock(uid, title, desc, startStr, endStr) {
-  return [
-    "BEGIN:VEVENT",
-    `UID:${uid}@dawratbashratk`,
-    `SUMMARY:${title}`,
-    `DESCRIPTION:${desc}`,
-    `DTSTART:20270101T${startStr}`,
-    `DTEND:20270101T${endStr}`,
-    "RRULE:FREQ=DAILY",
-    "BEGIN:VALARM",
-    "TRIGGER:-PT0M",
-    "ACTION:DISPLAY",
-    `DESCRIPTION:${title}`,
-    "END:VALARM",
-    "END:VEVENT"
-  ].join("\r\n");
-}
-
 function enableMobileNotifications() {
   const btn = document.getElementById('notif-btn');
-
-  if ("Notification" in window) {
-    Notification.requestPermission().then(function(permission) {
-      if (permission === "granted") {
-        localStorage.setItem('notifEnabled', 'true');
-        if (btn) btn.innerText = "✅";
-      }
-    });
-  }
-
-  const skinNote = skinType === 'حساسة' 
-    ? "التزمي بالترطيب الطبي اللطيف الموصى به لبشرتك الحساسة 🌸" 
-    : `تذكير مخصص لبشرتك الـ ${skinType} 💜`;
-
-  const waterNote = `الماء سر نضارة بشرتكِ الـ ${skinType}، اشربي كوباً من الماء الآن!`;
-
-  const events = [
-    createEventBlock("routine-am", "☀️ ابدئي روتينكِ الصباحي", skinNote, "083000", "083500"),
-    createEventBlock("routine-pm", "🌙 ابدئي روتينكِ المسائي", skinNote, "203000", "203500"),
-    createEventBlock("daily-check", "💜 هل أنجزتِ روتينكِ اليوم؟", "تأكدي من إتمام خطواتكِ اليومية وشرب الماء قبل النوم ✅", "213000", "213500"),
-
-    createEventBlock("water-10", "💧 حان موعد شرب الماء (10:00 ص)", waterNote, "100000", "100500"),
-    createEventBlock("water-12", "💧 حان موعد شرب الماء (12:00 ظ)", waterNote, "120000", "120500"),
-    createEventBlock("water-14", "💧 حان موعد شرب الماء (2:00 ظ)", waterNote, "140000", "140500"),
-    createEventBlock("water-16", "💧 حان موعد شرب الماء (4:00 ع)", waterNote, "160000", "160500"),
-    createEventBlock("water-18", "💧 حان موعد شرب الماء (6:00 م)", waterNote, "180000", "180500"),
-    createEventBlock("water-20", "💧 حان موعد شرب الماء (8:00 م)", waterNote, "200000", "200500")
-  ];
-
-  const icsContent = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//Dawrat Bashratk//Water & Routine//AR",
-    ...events,
-    "END:VCALENDAR"
-  ].join("\r\n");
-
-  const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = "skin-water-schedule.ics";
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-
   localStorage.setItem('notifEnabled', 'true');
   if (btn) btn.innerText = "✅";
-  alert("تم تجهيز الملف المحدّث 💜\nافتحي الملف الذي نزل الآن واضغطي (إضافة) في التقويم.");
+
+  if ("Notification" in window && Notification.permission !== "granted") {
+    Notification.requestPermission();
+  }
+
+  const choice = prompt(
+    "اختاري رقم التذكير لإضافته مباشرة إلى تقويم جوجل (يكرر يومياً) 💜:\n\n" +
+    "1 - ☀️ بدء الروتين الصباحي (8:30 صباحاً)\n" +
+    "2 - 💧 تذكير شرب الماء الدائم (10:00 صباحاً)\n" +
+    "3 - 💧 تذكير شرب الماء الدائم (2:00 ظهراً)\n" +
+    "4 - 💧 تذكير شرب الماء الدائم (5:00 عصراً)\n" +
+    "5 - 🌙 بدء الروتين المسائي (8:30 مساءً)\n" +
+    "6 - 💜 هل أنجزتِ روتينكِ اليوم؟ (9:30 مساءً)\n\n" +
+    "اكتبي الرقم (من 1 إلى 6):"
+  );
+
+  const skinNote = skinType === 'حساسة'
+    ? "التزمي بالترطيب الطبي اللطيف الموصى به لبشرتك الحساسة 🌸"
+    : `تذكير مخصص لبشرتك الـ ${skinType} 💜`;
+
+  const schedules = {
+    "1": { title: "☀️ ابدئي روتينكِ الصباحي", details: skinNote, start: "20270101T083000", end: "20270101T084500" },
+    "2": { title: "💧 حان موعد شرب الماء (10:00 ص)", details: "اشربي كوباً من الماء لترطيب بشرتكِ الـ " + skinType, start: "20270101T100000", end: "20270101T101000" },
+    "3": { title: "💧 حان موعد شرب الماء (2:00 ظ)", details: "اشربي كوباً من الماء لترطيب بشرتكِ الـ " + skinType, start: "20270101T140000", end: "20270101T141000" },
+    "4": { title: "💧 حان موعد شرب الماء (5:00 ع)", details: "اشربي كوباً من الماء لترطيب بشرتكِ الـ " + skinType, start: "20270101T170000", end: "20270101T171000" },
+    "5": { title: "🌙 ابدئي روتينكِ المسائي", details: skinNote, start: "20270101T203000", end: "20270101T204500" },
+    "6": { title: "💜 هل أنجزتِ روتينكِ اليوم؟", details: "تأكدي من إتمام خطواتكِ اليومية وشرب الماء قبل النوم ✅", start: "20270101T213000", end: "20270101T214500" }
+  };
+
+  const selected = schedules[choice ? choice.trim() : ""];
+  if (!selected) return;
+
+  const calBase = atob("aHR0cHM6Ly9jYWxlbmRhci5nb29nbGUuY29tL2NhbGVuZGFyL3JlbmRlcj9hY3Rpb249VEVNUExBVEU=");
+  const url = `${calBase}&text=${encodeURIComponent(selected.title)}&details=${encodeURIComponent(selected.details)}&dates=${selected.start}/${selected.end}&recur=RRULE:FREQ=DAILY&ctz=Asia/Damascus`;
+
+  window.open(url, "_blank");
 }
 
 function openRoutine(type) {
