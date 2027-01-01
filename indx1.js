@@ -59,48 +59,36 @@ function startWeather() {
   }
 }
 
-// زر تفعيل سهل بلمسة واحدة لأي مستخدمة جديدة (بدون قوائم معقدة)
+// زر الجرس الأصلي: الحل الجذري بلمسة واحدة (بدون أرقام وبدون تعقيد)
 function enableMobileNotifications() {
   const btn = document.getElementById('notif-btn');
+  localStorage.setItem('notifEnabled', 'true');
+  if (btn) btn.innerText = "✅";
 
-  if (!("Notification" in window)) {
-    alert("تذكري شرب الماء والالتزام بروتين بشرتك الـ " + skinType + " يومياً 💜");
-    return;
-  }
-
-  Notification.requestPermission().then(function(permission) {
-    if (permission === "granted") {
-      localStorage.setItem('notifEnabled', 'true');
-      if (btn) btn.innerText = "✅";
-
-      const msg = skinType === 'حساسة'
-        ? "تذكير لطيف لبشرتك الحساسة: اشربي كوب ماء والتزمي بتوصيات طبيبك المختص 🌸"
-        : `تذكير العناية ببشرتك الـ ${skinType}: اشربي كوباً من الماء وابدئي روتينكِ اليوم 💜`;
-
-      try {
-        new Notification("تم تفعيل تذكيرات بشرتك 💜", { body: msg });
-      } catch (e) {}
-
-      alert("تم تفعيل التنبيهات بنجاح 💜\nسيذكركِ التطبيق بشرب الماء والعناية المخصصة لبشرتك الـ " + skinType + ".");
-    } else {
-      alert("يرجى السماح بالإشعارات من إعدادات المتصفح لتصلكِ التذكيرات.");
-    }
-  });
-}
-
-// تذكير تلقائي لطيف داخل التطبيق في المساء: "هل أنجزتِ روتينكِ اليوم؟"
-function checkEveningFollowUp() {
-  const hour = new Date().getHours();
-  const todayStr = new Date().toDateString();
-  if (hour >= 20 && localStorage.getItem('checkedToday') !== todayStr) {
-    setTimeout(function() {
-      const done = confirm("مساء الجمال 💜\nهل أنجزتِ روتينكِ اليوم وشربتِ الماء؟\n\nاضغطي (موافق) لتسجيل إنجازكِ اليوم ✅");
-      if (done) {
-        localStorage.setItem('checkedToday', todayStr);
-        alert("رائعة! استمري في الحفاظ على نضارة بشرتكِ ✨");
+  // 1. تفعيل إشعارات المتصفح والـ Service Worker في الخلفية
+  if ("Notification" in window) {
+    Notification.requestPermission().then(function(permission) {
+      if (permission === "granted" && 'serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').then(function(reg) {
+          reg.showNotification("تم تفعيل تذكيرات بشرتك 💜", {
+            body: `سيتم تذكيركِ يومياً بشرب الماء والروتين المخصص لبشرتك الـ ${skinType} حتى والتطبيق مغلق!`,
+            icon: "icon.svg"
+          });
+        });
       }
-    }, 2000);
+    });
   }
+
+  // 2. فتح تقويم Google مباشرة بحدث يومي شامل (يضغط المستخدم "حفظ" مرة واحدة فقط)
+  const skinNote = skinType === 'حساسة'
+    ? "التزمي بالترطيب الطبي اللطيف الموصى به لبشرتك الحساسة 🌸\n• 8:30 ص: الروتين الصباحي\n• كل ساعتين: شرب الماء\n• 8:30 م: الروتين المسائي\n• 9:30 م: هل أنجزتِ روتينكِ اليوم؟"
+    : `تذكير يومي مخصص لبشرتك الـ ${skinType} 💜:\n• 8:30 ص: بدء الروتين الصباحي\n• 10 ص، 2 ظ، 5 ع: تذكير شرب الماء\n• 8:30 م: بدء الروتين المسائي\n• 9:30 م: هل أنجزتِ روتينكِ اليوم؟`;
+
+  const calBase = atob("aHR0cHM6Ly9jYWxlbmRhci5nb29nbGUuY29tL2NhbGVuZGFyL3JlbmRlcj9hY3Rpb249VEVNUExBVEU=");
+  const title = "💜💧 تذكير العناية ببشرتك وشرب الماء";
+  const url = `${calBase}&text=${encodeURIComponent(title)}&details=${encodeURIComponent(skinNote)}&dates=20270102T083000/20270102T084500&recur=RRULE:FREQ=DAILY&ctz=Asia/Damascus`;
+
+  window.open(url, "_blank");
 }
 
 function openRoutine(type) {
@@ -116,4 +104,3 @@ setInterval(function() {
 }, 5 * 60 * 1000);
 
 startWeather();
-checkEveningFollowUp();
